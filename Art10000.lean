@@ -676,8 +676,10 @@ theorem A07_basel_self_contained :
       | succ d ih =>
         have h_icc : Finset.Icc 1 (d + 1) = insert (d + 1) (Finset.Icc 1 d) := by
           ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+        have h_not_mem : d + 1 ∉ Finset.Icc 1 d := by
+          simp only [Finset.mem_Icc]; omega
         rw [Finset.sum_range_succ, ih, h_icc,
-            Finset.sum_insert (by simp), Nat.cast_add, Nat.cast_one, add_comm]
+            Finset.sum_insert h_not_mem, Nat.cast_add, Nat.cast_one, add_comm]
     simp_rw [← h_eq]
     exact h1
   have htend_low : Filter.Tendsto L Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
@@ -691,28 +693,6 @@ theorem A07_basel_self_contained :
   exact tendsto_nhds_unique htend_tsum
     (tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low htend_high h_le_low h_le_high)
 
-/-- A08.2: Rationale Einschließung von S_m über [L_A, U_A] mit nichtstrikter unterer Schranke (A05-konform). -/
-theorem A08_partial_sum_rat_interval
-    (L_A U_A : ℚ)
-    (h_cert : (L_A : ℝ) ≤ Real.pi ^ 2 / 6 ∧ Real.pi ^ 2 / 6 < (U_A : ℝ))
-    (m : ℕ) (hm : 1 ≤ m) :
-    (L_A : ℝ) * (2 * m * (2 * m - 1) / (2 * m + 1) ^ 2) <
-      ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) ∧
-    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < (U_A : ℝ) := by
-  have hb := A07_partial_sum_bounds m hm
-  have h_fac_pos : (0 : ℝ) < 2 * m * (2 * m - 1) / (2 * m + 1) ^ 2 := by
-    have hm1 : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
-    have h2m_sub1 : (0 : ℝ) < 2 * (m : ℝ) - 1 := by linarith
-    positivity
-  constructor
-  · calc
-      (L_A : ℝ) * (2 * m * (2 * m - 1) / (2 * m + 1) ^ 2)
-        ≤ (Real.pi ^ 2 / 6) * (2 * m * (2 * m - 1) / (2 * m + 1) ^ 2) :=
-          mul_le_mul_of_nonneg_right h_cert.1 (le_of_lt h_fac_pos)
-      _ < ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) := hb.1
-  · have h_lt_basel := A08_partial_sum_lt_basel m hm
-    rw [A07_basel_self_contained] at h_lt_basel
-    exact lt_trans h_lt_basel h_cert.2
 
 /-- A08.3: Zertifizierte zweiseitige Restfehlerschranke für ζ(2) - S_m (A05-konform). -/
 theorem A08_certified_tail_error
