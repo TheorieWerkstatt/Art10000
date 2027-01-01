@@ -1,1 +1,89 @@
+name: Lean 4 CI - Art10000 Build and Axiom Check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check project layout and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f lean-toolchain
+          test -f lakefile.toml -o -f lakefile.lean
+          test -f Art10000.lean
+          test -f Art10000Final.lean
+          test -f Certificate.lean
+          test -f Data.lean
+          lean --version
+          lake --version
+
+      - name: Fetch Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get
+
+      - name: Build Art10000Final and imported P10000 dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Art10000Final 2>&1 | tee build.log
+
+      - name: Check final theorem axiom dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > Art10000AxiomAudit.lean <<'LEAN'
+          import Art10000Final
+          #print axioms Pi10000Cert.Art10000_final_rational_bounds
+          #print axioms Pi10000Cert.Art10000_final_interval_width
+          #print axioms Pi10000Cert.Art10000_final_interval_width_sharp
+          #print axioms Pi10000Cert.Art10000_final_tail_error
+          LEAN
+          lake env lean Art10000AxiomAudit.lean 2>&1 | tee axioms.log
+          for theorem in \
+            Art10000_final_rational_bounds \
+            Art10000_final_interval_width \
+            Art10000_final_interval_width_sharp \
+            Art10000_final_tail_error; do
+            if ! grep -Fq "Pi10000Cert.${theorem}" axioms.log; then
+              echo "ERROR: Missing axiom report for ${theorem}"
+              exit 1
+            fi
+          done
+          if grep -Fq 'sorryAx' axioms.log; then
+            echo 'ERROR: sorryAx occurs in final theorem dependencies.'
+            exit 1
+          fi
+          echo 'PASS: All four axiom reports present; no sorryAx found.'
+          echo 'NOTE: Other axioms, if listed, must be reviewed separately.'
+
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: art10000-verification-logs
+          path: |
+            build.log
+            axioms.log
+          if-no-files-found: warn
 
