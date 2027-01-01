@@ -683,30 +683,19 @@ theorem A07_basel_self_contained :
     simp_rw [← h_eq]
     exact h1
   have htend_low : Filter.Tendsto L Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
-    simpa only [mul_one] using tendsto_basel_low_factor.const_mul (Real.pi ^ 2 / 6)
+    have h := tendsto_basel_low_factor.const_mul (Real.pi ^ 2 / 6)
+    rw [mul_one] at h
+    exact h
   have htend_high : Filter.Tendsto U Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
-    simpa only [mul_one] using tendsto_basel_high_factor.const_mul (Real.pi ^ 2 / 6)
+    have h := tendsto_basel_high_factor.const_mul (Real.pi ^ 2 / 6)
+    rw [mul_one] at h
+    exact h
   have h_le_low : ∀ᶠ m in Filter.atTop, L m ≤ S m :=
     Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).1.le⟩
   have h_le_high : ∀ᶠ m in Filter.atTop, S m ≤ U m :=
     Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).2.le⟩
   exact tendsto_nhds_unique htend_tsum
     (tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low htend_high h_le_low h_le_high)
-/-- A08.1: Jede endliche Partialsumme S_m (m ≥ 1) liegt strikt unterhalb von ζ(2) = π²/6. -/
-theorem A08_partial_sum_lt_basel (m : ℕ) (hm : 1 ≤ m) :
-    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < ∑' (n : ℕ), 1 / ((n : ℝ) + 1) ^ 2 := by
-  rw [A07_basel_self_contained]
-  have h_upper := (A07_partial_sum_bounds m hm).2
-  have h_pi_pos : 0 < Real.pi ^ 2 / 6 := by positivity
-  have h_frac_lt_one : (2 * (m : ℝ) * (2 * m + 2)) / (2 * m + 1) ^ 2 < 1 := by
-    have h_den_pos : (0 : ℝ) < (2 * m + 1) ^ 2 := by positivity
-    rw [div_lt_one h_den_pos]
-    nlinarith
-  calc
-    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2)
-      < (Real.pi ^ 2 / 6) * (2 * m * (2 * m + 2) / (2 * m + 1) ^ 2) := h_upper
-    _ < (Real.pi ^ 2 / 6) * 1 := mul_lt_mul_of_pos_left h_frac_lt_one h_pi_pos
-    _ = Real.pi ^ 2 / 6 := mul_one _
 
 /-- A08.2: Rationale Einschließung von S_m über [L_A, U_A] mit nichtstrikter unterer Schranke (A05-konform). -/
 theorem A08_partial_sum_rat_interval
