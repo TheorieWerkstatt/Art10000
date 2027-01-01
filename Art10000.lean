@@ -599,6 +599,7 @@ theorem A07_partial_sum_bounds (m : ℕ) (hm : 1 ≤ m) :
       _ = (Real.pi ^ 2 / 6) * (2 * m * (2 * m + 2) / (2 * m + 1) ^ 2) := by
           field_simp [h2m1_pos.ne']
           ring
+
 private lemma tendsto_basel_low_factor :
     Filter.Tendsto
       (fun m : ℕ => (2 * (m : ℝ) * (2 * m - 1)) / (2 * m + 1) ^ 2)
