@@ -683,9 +683,9 @@ theorem A07_basel_self_contained :
     simp_rw [← h_eq]
     exact h1
   have htend_low : Filter.Tendsto L Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
-    simpa [L] using tendsto_basel_low_factor.const_mul (Real.pi ^ 2 / 6)
+    simpa only [mul_one] using tendsto_basel_low_factor.const_mul (Real.pi ^ 2 / 6)
   have htend_high : Filter.Tendsto U Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
-    simpa [U] using tendsto_basel_high_factor.const_mul (Real.pi ^ 2 / 6)
+    simpa only [mul_one] using tendsto_basel_high_factor.const_mul (Real.pi ^ 2 / 6)
   have h_le_low : ∀ᶠ m in Filter.atTop, L m ≤ S m :=
     Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).1.le⟩
   have h_le_high : ∀ᶠ m in Filter.atTop, S m ≤ U m :=
@@ -693,6 +693,44 @@ theorem A07_basel_self_contained :
   exact tendsto_nhds_unique htend_tsum
     (tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low htend_high h_le_low h_le_high)
 
+/-- A08.1: Jede endliche Partialsumme S_m (m ≥ 1) liegt strikt unterhalb von ζ(2) = π²/6. -/
+theorem A08_partial_sum_lt_basel (m : ℕ) (hm : 1 ≤ m) :
+    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < ∑' (n : ℕ), 1 / ((n : ℝ) + 1) ^ 2 := by
+  rw [A07_basel_self_contained]
+  have h_upper := (A07_partial_sum_bounds m hm).2
+  have h_pi_pos : 0 < Real.pi ^ 2 / 6 := by positivity
+  have h_frac_lt_one : (2 * (m : ℝ) * (2 * m + 2)) / (2 * m + 1) ^ 2 < 1 := by
+    have h_den_pos : (0 : ℝ) < (2 * m + 1) ^ 2 := by positivity
+    rw [div_lt_one h_den_pos]
+    nlinarith
+  calc
+    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2)
+      < (Real.pi ^ 2 / 6) * (2 * m * (2 * m + 2) / (2 * m + 1) ^ 2) := h_upper
+    _ < (Real.pi ^ 2 / 6) * 1 := mul_lt_mul_of_pos_left h_frac_lt_one h_pi_pos
+    _ = Real.pi ^ 2 / 6 := mul_one _
+
+/-- A08.2: Rationale Einschließung von S_m über [L_A, U_A] mit nichtstrikter unterer Schranke (A05-konform). -/
+theorem A08_partial_sum_rat_interval
+    (L_A U_A : ℚ)
+    (h_cert : (L_A : ℝ) ≤ Real.pi ^ 2 / 6 ∧ Real.pi ^ 2 / 6 < (U_A : ℝ))
+    (m : ℕ) (hm : 1 ≤ m) :
+    (L_A : ℝ) * (2 * m * (2 * m - 1) / (2 * m + 1) ^ 2) <
+      ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) ∧
+    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < (U_A : ℝ) := by
+  have hb := A07_partial_sum_bounds m hm
+  have h_fac_pos : (0 : ℝ) < 2 * m * (2 * m - 1) / (2 * m + 1) ^ 2 := by
+    have hm1 : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
+    have h2m_sub1 : (0 : ℝ) < 2 * (m : ℝ) - 1 := by linarith
+    positivity
+  constructor
+  · calc
+      (L_A : ℝ) * (2 * m * (2 * m - 1) / (2 * m + 1) ^ 2)
+        ≤ (Real.pi ^ 2 / 6) * (2 * m * (2 * m - 1) / (2 * m + 1) ^ 2) :=
+          mul_le_mul_of_nonneg_right h_cert.1 (le_of_lt h_fac_pos)
+      _ < ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) := hb.1
+  · have h_lt_basel := A08_partial_sum_lt_basel m hm
+    rw [A07_basel_self_contained] at h_lt_basel
+    exact lt_trans h_lt_basel h_cert.2
 
 /-- A08.3: Zertifizierte zweiseitige Restfehlerschranke für ζ(2) - S_m (A05-konform). -/
 theorem A08_certified_tail_error
@@ -708,6 +746,7 @@ theorem A08_certified_tail_error
   constructor
   · linarith
   · linarith
+
 
 /-- Elementare Machin-Oberschranke π < 3.14163 aus `pi_eq_machin`,
     `arctan_inv_le_even 5 2` und `arctan_inv_ge_odd 239 1`. -/
