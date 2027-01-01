@@ -1,5 +1,7 @@
 # Art10000
 
+[![DOI](https://zenodo.org/badge/github/1520915321.svg)](https://doi.org/10.5281/zenodo.25880912)
+
 **Formale mathematische Fehleranalyse der endlichen Bruchreihe gegenüber \(\zeta(2)=\pi^2/6\), auf Grundlage des P10000-Zertifikats.** Die Beweise sind für Lean 4 mit Mathlib ausgelegt und sollen durch den GitHub-Build reproduzierbar geprüft werden.
 
 ## Ziel
