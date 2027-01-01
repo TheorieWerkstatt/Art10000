@@ -7,7 +7,8 @@ import Mathlib.Algebra.Polynomial.RingDivision
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Analysis.PSeries
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+
 
 namespace Pi10000Cert
 /-- Hilfslemma: Exponentenzerlegung 10^20000 = (10^10000)^2 ohne Auswertung der Zehnerpotenz. -/
