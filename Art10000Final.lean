@@ -6,8 +6,7 @@ namespace Pi10000Cert
 
 /-! ### Abschlussbrücke zwischen P10000 (`Certificate.lean`) und Art10000 (`Art10000.lean`) -/
 
-/-- Umrechnung des echten P10000-Zertifikats
-    `(certK : ℝ) ≤ 25 * Real.pi * (10 : ℝ) ^ 10000 ∧ 25 * Real.pi * (10 : ℝ) ^ 10000 < (certK : ℝ) + 1`
+/-- Umrechnung des echten P10000-Zertifikats `P10000_zertifiziert` aus `Certificate.lean`
     in die von Art10000 erwarteten rationalen Grenzen (ohne Potenz-Expansion von 10^10000). -/
 private theorem P10000_to_Art10000_bounds :
     (((certK : ℚ) / (10 : ℚ) ^ 10000 : ℚ) : ℝ) ≤ 25 * Real.pi ∧
@@ -18,12 +17,12 @@ private theorem P10000_to_Art10000_bounds :
   · rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat]
     exact (div_le_iff₀ hD).2 h.1
   · have h_nat : (((certK + 1 : ℕ) : ℚ) : ℝ) = (certK : ℝ) + 1 := by
-      rw [Nat.cast_add, Nat.cast_one, Rat.cast_add, Rat.cast_natCast, Rat.cast_one]
+      exact_mod_cast (show ((certK + 1 : ℕ) : ℚ) = (certK : ℚ) + 1 by push_cast; ring)
     rw [Rat.cast_div, h_nat, Rat.cast_pow, Rat.cast_ofNat]
     exact (lt_div_iff₀ hD).2 h.2
 
-/-! ### Unbedingte Haupttheoreme mit dem echten `certK` aus `Data.lean`
-    und dem echten `P10000_zertifiziert` aus `Certificate.lean` -/
+/-! ### Unbedingte Haupttheoreme mit dem echten `certK` (`Data.lean`)
+    und dem echten `P10000_zertifiziert` (`Certificate.lean`) -/
 
 /-- Konkrete rationale untere Grenze L_A mit dem echten `certK` aus `Data.lean`. -/
 def Art10000_final_lowerQ : ℚ := Art10000_lowerQ certK
