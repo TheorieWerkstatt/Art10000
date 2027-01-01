@@ -214,7 +214,7 @@ lemma arctan_scaled_bounds (x scale m : ℕ) (hx : 2 ≤ x) :
             (scale : ℝ) / ((2 * (2 * k) + 1 : ℝ) * (x : ℝ) ^ (2 * (2 * k) + 1)) -
             (scale : ℝ) / ((2 * (2 * k + 1) + 1 : ℝ) * (x : ℝ) ^ (2 * (2 * k + 1) + 1)) := by
           by_cases h_ge : arctanTerm x scale (2 * k + 1) + 1 ≤ arctanTerm x scale (2 * k)
-          · rw [Nat.cast_sub h_ge]; linarith
+          · rw [Nat.cast_sub h_ge]; push_cast at *; linarith
           · have h_z : arctanTerm x scale (2 * k) - (arctanTerm x scale (2 * k + 1) + 1) = 0 :=
               Nat.sub_eq_zero_of_le (le_of_lt (Nat.lt_of_not_le h_ge))
             rw [h_z, Nat.cast_zero]
@@ -252,7 +252,9 @@ lemma arctan_scaled_bounds (x scale m : ℕ) (hx : 2 ≤ x) :
               (scale : ℝ) / ((2 * (2 * k + 1) + 1 : ℝ) * (x : ℝ) ^ (2 * (2 * k + 1) + 1)) := by
             rw [h_sum]; push_cast; ring
           rw [Nat.cast_add] at h_step ⊢
+          push_cast at h_step h_sub h_even h_odd ⊢
           rw [h_mul_sum]
+          push_cast
           linarith
     have h_diff : (scale : ℝ) * arctanPartialReal x (2 * m) ≤
         (arctanLowerScaled x scale m : ℝ) + (2 * m : ℝ) := by
@@ -273,6 +275,7 @@ lemma arctan_scaled_bounds (x scale m : ℕ) (hx : 2 ≤ x) :
     have h_partial_upper : (scale : ℝ) * arctanPartialReal x (2 * m + 1) ≤
         (arctanUpperScaled x scale m : ℝ) := by
       simp only [arctanUpperScaled]
+      push_cast at h_even_last ⊢
       linarith
     have h2 := mul_le_mul_of_nonneg_left (arctan_inv_le_even x m hx) h_scale_nonneg
     exact le_trans h2 h_partial_upper
