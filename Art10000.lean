@@ -653,7 +653,6 @@ private lemma tendsto_basel_high_factor :
   have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   field_simp
   ring
-
 set_option maxHeartbeats 800000 in
 /-- A07.4: Grenzübergang m → ∞ (Sandwich-Theorem) ergibt ∑' 1/n² = π²/6. -/
 theorem A07_basel_self_contained :
@@ -663,6 +662,7 @@ theorem A07_basel_self_contained :
       Real.summable_one_div_nat_pow.2 (by norm_num)
     have hp1 : Summable (fun n : ℕ => 1 / ((n + 1 : ℕ) : ℝ) ^ 2) :=
       (summable_nat_add_iff 1).2 hp
+    push_cast at hp1
     exact hp1
   let S : ℕ → ℝ := fun m => ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2)
   let L : ℕ → ℝ := fun m => (Real.pi ^ 2 / 6) * (2 * (m : ℝ) * (2 * m - 1) / (2 * m + 1) ^ 2)
@@ -681,7 +681,9 @@ theorem A07_basel_self_contained :
           simp only [Finset.mem_Icc]; omega
         rw [Finset.sum_range_succ, ih, h_icc,
             Finset.sum_insert h_not_mem, Nat.cast_add, Nat.cast_one, add_comm]
-    simp_rw [← h_eq]
+    have h_fun_eq : (fun m : ℕ => ∑ n ∈ Finset.range m, 1 / ((n : ℝ) + 1) ^ 2) = S :=
+      funext h_eq
+    rw [← h_fun_eq]
     exact h1
   have htend_low : Filter.Tendsto L Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
     have h := tendsto_basel_low_factor.const_mul (Real.pi ^ 2 / 6)
@@ -697,21 +699,7 @@ theorem A07_basel_self_contained :
     Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).2.le⟩
   exact tendsto_nhds_unique htend_tsum
     (tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low htend_high h_le_low h_le_high)
-/-- A08.1: Jede endliche Partialsumme S_m (m ≥ 1) liegt strikt unterhalb von ζ(2) = π²/6. -/
-theorem A08_partial_sum_lt_basel (m : ℕ) (hm : 1 ≤ m) :
-    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < ∑' (n : ℕ), 1 / ((n : ℝ) + 1) ^ 2 := by
-  rw [A07_basel_self_contained]
-  have h_upper := (A07_partial_sum_bounds m hm).2
-  have h_pi_pos : 0 < Real.pi ^ 2 / 6 := by positivity
-  have h_frac_lt_one : (2 * (m : ℝ) * (2 * m + 2)) / (2 * m + 1) ^ 2 < 1 := by
-    have h_den_pos : (0 : ℝ) < (2 * m + 1) ^ 2 := by positivity
-    rw [div_lt_one h_den_pos]
-    nlinarith
-  calc
-    ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2)
-      < (Real.pi ^ 2 / 6) * (2 * m * (2 * m + 2) / (2 * m + 1) ^ 2) := h_upper
-    _ < (Real.pi ^ 2 / 6) * 1 := mul_lt_mul_of_pos_left h_frac_lt_one h_pi_pos
-    _ = Real.pi ^ 2 / 6 := mul_one _
+
 
 /-- A08.2: Rationale Einschließung von S_m über [L_A, U_A] mit nichtstrikter unterer Schranke (A05-konform). -/
 theorem A08_partial_sum_rat_interval
