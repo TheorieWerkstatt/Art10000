@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.Polynomial.Roots
@@ -7,10 +8,9 @@ import Mathlib.Algebra.Polynomial.RingDivision
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Analysis.PSeries
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-
 
 namespace Pi10000Cert
+
 /-- Hilfslemma: Exponentenzerlegung 10^20000 = (10^10000)^2 ohne Auswertung der Zehnerpotenz. -/
 theorem ten_pow_20000_eq : (10 : ℚ) ^ 20000 = ((10 : ℚ) ^ 10000) ^ 2 := by
   rw [← pow_mul]
@@ -71,6 +71,7 @@ theorem A04_pi_sq_div_six_from_twentyfive_pi
     have h_rhs : ((certK : ℝ) + 1) ^ 2 / (3750 * D ^ 2) = (((certK : ℝ) + 1) / D) ^ 2 / 3750 := by
       rw [div_pow]; ring
     linarith
+
 /-- A05.1: Exakte rationale untere Grenze L_A für ζ(2) = π²/6. -/
 def Art10000_lowerQ_of (certK : ℕ) : ℚ :=
   (certK : ℚ) ^ 2 / (3750 * (10 : ℚ) ^ 20000)
@@ -102,7 +103,7 @@ theorem Art10000_interval_width_exact (certK : ℕ) :
 
 /-- A05.5: Korollar zur scharfen oberen Fehlerschranke Δ_A < (419 / 10000) * 10^(-10000). -/
 theorem Art10000_interval_width_sharp_bound (certK : ℕ)
-    (hK_bound : (2 * (certK : ℚ) + 1) / (10 : ℚ) ^ 10000 < 15707966 / 100000) :
+    (hK_bound : (2 * (certK : ℚ) + 1) / (10 : ℚ) ^ 10000 < 157081 / 1000) :
     Art10000_upperQ_of certK - Art10000_lowerQ_of certK <
       (419 / 10000 : ℚ) * (1 / (10 : ℚ) ^ 10000) := by
   rw [Art10000_interval_width_exact, ten_pow_20000_eq]
@@ -129,7 +130,7 @@ theorem sin_odd_mul_eq (m : ℕ) (θ : ℝ) :
       Real.sin ((2 * m + 1 : ℕ) * θ) := by
     have h1 : (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * I = Complex.exp (θ * I) := by
       rw [Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
-    rw [h1, ← Complex.exp_natCast_mul]
+    rw [h1, ← Complex.exp_nat_mul]
     have h2 : ((2 * m + 1 : ℕ) : ℂ) * (θ * I) = (((2 * m + 1 : ℕ) * θ : ℝ) : ℂ) * I := by
       push_cast; ring
     rw [h2, Complex.exp_mul_I]
@@ -267,7 +268,7 @@ theorem vieta_prod_coeff (u : ℕ → ℝ) (s : Finset ℕ) (hs : s.Nonempty) :
   | empty => simp at hs
   | @insert a t ha ih =>
     by_cases ht : t.Nonempty
-    · rw [Finset.prod_insert ha, Finset.card_insert_eq_ite, ite_eq_right ha, Nat.add_sub_cancel,
+    · rw [Finset.prod_insert ha, Finset.card_insert_eq_ite, if_neg ha, Nat.add_sub_cancel,
           Finset.sum_insert ha]
       have h_sub : (X - C (u a)) * ∏ k ∈ t, (X - C (u k)) =
           X * (∏ k ∈ t, (X - C (u k))) - C (u a) * (∏ k ∈ t, (X - C (u k))) := by ring
@@ -287,7 +288,6 @@ theorem vieta_prod_coeff (u : ℕ → ℝ) (s : Finset ℕ) (hs : s.Nonempty) :
     · rw [Finset.not_nonempty_iff_eq_empty] at ht
       subst ht
       simp
-
 /-- A07.2b-2b: Faktorisierung des Kotangens-Polynoms Q(X) für m ≥ 1. -/
 theorem cot_sq_polynomial_factored (m : ℕ) (hm_pos : 0 < m) :
     (∑ j ∈ Finset.range (m + 1),
@@ -389,6 +389,7 @@ theorem cot_sq_polynomial_factored (m : ℕ) (hm_pos : 0 < m) :
         rw [← pow_add]; congr 1; omega
       rw [h_pow_split, ← pow_mul, div_pow]
       field_simp [hsin_ne]
+      ring
     exact (mul_eq_zero.1 h_mul_sin).resolve_left (pow_ne_zero _ hsin_ne)
   have h_inj : Set.InjOn u (Finset.Icc 1 m) := cot_sq_inj_on_Icc m
   have h_coprime : ∀ a ∈ Finset.Icc 1 m, ∀ b ∈ Finset.Icc 1 m, a ≠ b →
@@ -445,6 +446,7 @@ theorem A07_sum_cot_sq (m : ℕ) :
     (Real.cos (k * Real.pi / (2 * m + 1)) / Real.sin (k * Real.pi / (2 * m + 1))) ^ 2
   have hQR := cot_sq_polynomial_factored m hm_pos
   have h_coeff_m1 := congr_arg (fun P : ℝ[X] => P.coeff (m - 1)) hQR
+  dsimp only at h_coeff_m1
   rw [h_sum_coeff, Finset.sum_eq_single 1] at h_coeff_m1
   · rw [coeff_C_mul, coeff_X_pow, coeff_C_mul] at h_coeff_m1
     have h_card_m : (Finset.Icc 1 m).card = m := by simp [Nat.card_Icc]
@@ -552,6 +554,7 @@ theorem A07_partial_sum_bounds (m : ℕ) (hm : 1 ≤ m) :
     have h_eq : 1 / ((k : ℝ) * Real.pi / (2 * m + 1)) ^ 2 =
         ((2 * m + 1 : ℝ) / Real.pi) ^ 2 * (1 / (k : ℝ) ^ 2) := by
       field_simp
+      ring
     have hb := A07_cot_sq_bounds hx0 hxpi
     rwa [h_eq] at hb
   have h_sum_low :
@@ -579,16 +582,72 @@ theorem A07_partial_sum_bounds (m : ℕ) (hm : 1 ≤ m) :
           mul_lt_mul_of_pos_left h_sum_low hscale_pos
       _ = ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) := by
           field_simp
+          ring
   · calc
       ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2)
         = (Real.pi / (2 * m + 1)) ^ 2 *
             (((2 * m + 1 : ℝ) / Real.pi) ^ 2 * ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2)) := by
           field_simp
+          ring
       _ < (Real.pi / (2 * m + 1)) ^ 2 * ((m : ℝ) + (m : ℝ) * (2 * m - 1) / 3) :=
           mul_lt_mul_of_pos_left h_sum_high hscale_pos
       _ = (Real.pi ^ 2 / 6) * (2 * m * (2 * m + 2) / (2 * m + 1) ^ 2) := by
           field_simp [h2m1_pos.ne']
           ring
+
+private lemma tendsto_basel_low_factor :
+    Filter.Tendsto
+      (fun m : ℕ => (2 * (m : ℝ) * (2 * m - 1)) / (2 * m + 1) ^ 2)
+      Filter.atTop (nhds 1) := by
+  have h_inv : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / m) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  have h_inv2 : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / (m : ℝ) ^ 2) Filter.atTop (nhds 0) := by
+    have hmul := h_inv.mul h_inv
+    simp only [mul_zero] at hmul
+    refine hmul.congr fun m => ?_
+    rw [div_mul_div_comm, one_mul, sq]
+  have h_num : Filter.Tendsto (fun m : ℕ => (4 : ℝ) - 2 * (1 / (m : ℝ))) Filter.atTop (nhds 4) := by
+    simpa using tendsto_const_nhds.sub (h_inv.const_mul 2)
+  have h_den : Filter.Tendsto
+      (fun m : ℕ => (4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2) Filter.atTop (nhds 4) := by
+    simpa using (tendsto_const_nhds.add (h_inv.const_mul 4)).add h_inv2
+  have h_div : Filter.Tendsto
+      (fun m : ℕ => ((4 : ℝ) - 2 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2))
+      Filter.atTop (nhds 1) := by
+    have hd := h_num.div h_den (by norm_num)
+    norm_num at hd
+    exact hd
+  refine h_div.congr' (Filter.eventually_atTop.2 ⟨1, fun m hm => ?_⟩)
+  have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  field_simp
+  ring
+
+private lemma tendsto_basel_high_factor :
+    Filter.Tendsto
+      (fun m : ℕ => (2 * (m : ℝ) * (2 * m + 2)) / (2 * m + 1) ^ 2)
+      Filter.atTop (nhds 1) := by
+  have h_inv : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / m) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  have h_inv2 : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / (m : ℝ) ^ 2) Filter.atTop (nhds 0) := by
+    have hmul := h_inv.mul h_inv
+    simp only [mul_zero] at hmul
+    refine hmul.congr fun m => ?_
+    rw [div_mul_div_comm, one_mul, sq]
+  have h_num : Filter.Tendsto (fun m : ℕ => (4 : ℝ) + 4 * (1 / (m : ℝ))) Filter.atTop (nhds 4) := by
+    simpa using tendsto_const_nhds.add (h_inv.const_mul 4)
+  have h_den : Filter.Tendsto
+      (fun m : ℕ => (4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2) Filter.atTop (nhds 4) := by
+    simpa using (tendsto_const_nhds.add (h_inv.const_mul 4)).add h_inv2
+  have h_div : Filter.Tendsto
+      (fun m : ℕ => ((4 : ℝ) + 4 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2))
+      Filter.atTop (nhds 1) := by
+    have hd := h_num.div h_den (by norm_num)
+    norm_num at hd
+    exact hd
+  refine h_div.congr' (Filter.eventually_atTop.2 ⟨1, fun m hm => ?_⟩)
+  have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  field_simp
+  ring
 
 /-- A07.4: Grenzübergang m → ∞ (Sandwich-Theorem) ergibt ∑' 1/n² = π²/6. -/
 theorem A07_basel_self_contained :
@@ -617,75 +676,19 @@ theorem A07_basel_self_contained :
             Finset.sum_insert (by simp), Nat.cast_add, Nat.cast_one, add_comm]
     simp_rw [← h_eq]
     exact h1
-  have h_inv : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / m) Filter.atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  have h_inv2 : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / (m : ℝ) ^ 2) Filter.atTop (nhds 0) := by
-    have hmul := h_inv.mul h_inv
-    simp only [mul_zero] at hmul
-    refine hmul.congr fun m => ?_
-    rw [div_mul_div_comm, one_mul, sq]
   have htend_low : Filter.Tendsto
       (fun m : ℕ => (Real.pi ^ 2 / 6) * (2 * (m : ℝ) * (2 * m - 1) / (2 * m + 1) ^ 2))
       Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
-    suffices h : Filter.Tendsto
-        (fun m : ℕ => (2 * (m : ℝ) * (2 * m - 1)) / (2 * m + 1) ^ 2)
-        Filter.atTop (nhds 1) by
-      simpa using h.const_mul (Real.pi ^ 2 / 6)
-    have h_rew : ∀ m : ℕ, 1 ≤ m →
-        ((4 : ℝ) - 2 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2) =
-        (2 * (m : ℝ) * (2 * m - 1)) / (2 * m + 1) ^ 2 := by
-      intro m hm
-      have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-      field_simp
-      ring
-    have h_num : Filter.Tendsto (fun m : ℕ => (4 : ℝ) - 2 * (1 / (m : ℝ))) Filter.atTop (nhds 4) := by
-      simpa using tendsto_const_nhds.sub (h_inv.const_mul 2)
-    have h_den : Filter.Tendsto
-        (fun m : ℕ => (4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2) Filter.atTop (nhds 4) := by
-      simpa using (tendsto_const_nhds.add (h_inv.const_mul 4)).add h_inv2
-    have h_div : Filter.Tendsto
-        (fun m : ℕ => ((4 : ℝ) - 2 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2))
-        Filter.atTop (nhds (4 / 4)) :=
-      h_num.div h_den (by norm_num)
-    norm_num at h_div
-    have h_lim_rew : Filter.Tendsto
-        (fun m : ℕ => ((4 : ℝ) - 2 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2))
-        Filter.atTop (nhds 1) := by
-      simpa [one_div] using h_div
-    exact (Filter.tendsto_congr' (Filter.eventually_atTop.2 ⟨1, h_rew⟩)).1 h_lim_rew
+    simpa using tendsto_basel_low_factor.const_mul (Real.pi ^ 2 / 6)
   have htend_high : Filter.Tendsto
       (fun m : ℕ => (Real.pi ^ 2 / 6) * (2 * (m : ℝ) * (2 * m + 2) / (2 * m + 1) ^ 2))
       Filter.atTop (nhds (Real.pi ^ 2 / 6)) := by
-    suffices h : Filter.Tendsto
-        (fun m : ℕ => (2 * (m : ℝ) * (2 * m + 2)) / (2 * m + 1) ^ 2)
-        Filter.atTop (nhds 1) by
-      simpa using h.const_mul (Real.pi ^ 2 / 6)
-    have h_rew : ∀ m : ℕ, 1 ≤ m →
-        ((4 : ℝ) + 4 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2) =
-        (2 * (m : ℝ) * (2 * m + 2)) / (2 * m + 1) ^ 2 := by
-      intro m hm
-      have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-      field_simp
-      ring
-    have h_num : Filter.Tendsto (fun m : ℕ => (4 : ℝ) + 4 * (1 / (m : ℝ))) Filter.atTop (nhds 4) := by
-      simpa using tendsto_const_nhds.add (h_inv.const_mul 4)
-    have h_den : Filter.Tendsto
-        (fun m : ℕ => (4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2) Filter.atTop (nhds 4) := by
-      simpa using (tendsto_const_nhds.add (h_inv.const_mul 4)).add h_inv2
-    have h_div : Filter.Tendsto
-        (fun m : ℕ => ((4 : ℝ) + 4 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2))
-        Filter.atTop (nhds (4 / 4)) :=
-      h_num.div h_den (by norm_num)
-    norm_num at h_div
-    have h_lim_rew : Filter.Tendsto
-        (fun m : ℕ => ((4 : ℝ) + 4 * (1 / (m : ℝ))) / ((4 : ℝ) + 4 * (1 / (m : ℝ)) + 1 / (m : ℝ) ^ 2))
-        Filter.atTop (nhds 1) := by
-      simpa [one_div] using h_div
-    exact (Filter.tendsto_congr' (Filter.eventually_atTop.2 ⟨1, h_rew⟩)).1 h_lim_rew
+    simpa using tendsto_basel_high_factor.const_mul (Real.pi ^ 2 / 6)
   exact tendsto_nhds_unique htend_tsum
     (tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low htend_high
       (Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).1.le⟩)
       (Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).2.le⟩))
+
 /-- A08.1: Jede endliche Partialsumme S_m (m ≥ 1) liegt strikt unterhalb von ζ(2) = π²/6. -/
 theorem A08_partial_sum_lt_basel (m : ℕ) (hm : 1 ≤ m) :
     ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < ∑' (n : ℕ), 1 / ((n : ℝ) + 1) ^ 2 := by
@@ -739,6 +742,7 @@ theorem A08_certified_tail_error
   constructor
   · linarith
   · linarith
+
 /-- A03.2 (Schnittstelle): Direkte Übernahme der zertifizierten 25π-Schranken. -/
 theorem A03_twentyfive_pi_bounds_concrete
     (certK : ℕ)
@@ -781,9 +785,9 @@ theorem Art10000_interval_width_sharp_concrete
       25 * Real.pi < (((((certK + 1 : ℕ) : ℚ) / (10 : ℚ) ^ 10000) : ℚ) : ℝ)) :
     Art10000_upperQ certK - Art10000_lowerQ certK <
       (419 / 10000 : ℚ) * (1 / (10 : ℚ) ^ 10000) := by
-  have hK_bound : (2 * (certK : ℚ) + 1) / (10 : ℚ) ^ 10000 < 15707966 / 100000 := by
+  have hK_bound : (2 * (certK : ℚ) + 1) / (10 : ℚ) ^ 10000 < 157081 / 1000 := by
     have h_low_r := (A03_twentyfive_pi_bounds_concrete certK P10000_zertifiziert).1
-    have h_pi_up : Real.pi < 3.141593 := Real.pi_lt_d6
+    have h_pi_up : Real.pi < 3.1416 := Real.pi_lt_d4
     have hDq_ge : (1000000 : ℚ) ≤ (10 : ℚ) ^ 10000 := by
       calc
         (1000000 : ℚ) = (10 : ℚ) ^ 6 := by norm_num
@@ -798,9 +802,9 @@ theorem Art10000_interval_width_sharp_concrete
     rw [h_split_q]
     have h_real :
         ((2 * ((certK : ℚ) / Dq) + (1 / Dq) : ℚ) : ℝ) <
-        ((15707966 / 100000 : ℚ) : ℝ) := by
+        ((157081 / 1000 : ℚ) : ℝ) := by
       rw [Rat.cast_add, Rat.cast_mul, Rat.cast_ofNat]
-      have h_rhs : ((15707966 / 100000 : ℚ) : ℝ) = 15707966 / 100000 := by norm_num
+      have h_rhs : ((157081 / 1000 : ℚ) : ℝ) = 157081 / 1000 := by norm_num
       have h_step_num : ((1 / 1000000 : ℚ) : ℝ) = 1 / 1000000 := by norm_num
       rw [h_rhs]
       rw [h_step_num] at h_step_r
@@ -827,4 +831,3 @@ theorem A08_art10000_tail_error
     m hm
 
 end Pi10000Cert
-
