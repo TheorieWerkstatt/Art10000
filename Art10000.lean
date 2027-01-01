@@ -692,7 +692,6 @@ theorem A07_basel_self_contained :
     Filter.eventually_atTop.2 ⟨1, fun m hm => (A07_partial_sum_bounds m hm).2.le⟩
   exact tendsto_nhds_unique htend_tsum
     (tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low htend_high h_le_low h_le_high)
-
 /-- A08.1: Jede endliche Partialsumme S_m (m ≥ 1) liegt strikt unterhalb von ζ(2) = π²/6. -/
 theorem A08_partial_sum_lt_basel (m : ℕ) (hm : 1 ≤ m) :
     ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℝ) ^ 2) < ∑' (n : ℕ), 1 / ((n : ℝ) + 1) ^ 2 := by
@@ -746,7 +745,6 @@ theorem A08_certified_tail_error
   constructor
   · linarith
   · linarith
-
 
 /-- Elementare Machin-Oberschranke π < 3.14163 aus `pi_eq_machin`,
     `arctan_inv_le_even 5 2` und `arctan_inv_ge_odd 239 1`. -/
