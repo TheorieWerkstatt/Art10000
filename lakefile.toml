@@ -1,6 +1,7 @@
 name = "Art10000Cert"
 version = "0.1.0"
-defaultTargets = ["Art10000Final"]
+
+defaultTargets = ["Art10000Cert"]
 
 [[require]]
 name = "mathlib"
@@ -8,5 +9,16 @@ scope = "leanprover-community"
 rev = "v4.14.0"
 
 [[lean_lib]]
-name = "Art10000Final"
-roots = ["Art10000Final"]
+name = "Art10000Cert"
+roots = [
+  "Bridge",
+  "MachinBounds",
+  "Data",
+  "ScaleBinary",
+  "MachinBlocks",
+  "MachinBlockCerts",
+  "MachinIntegerCerts",
+  "Certificate",
+  "Art10000",
+  "Art10000Final"
+]
